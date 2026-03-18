@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>love.hpc.now — Stories from the HPC community</title>
+<meta name="description" content="A home for HPC practitioners. Practitioner insights. Human stories. Written by people who know what it means to keep a cluster running.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,700;1,400;1,500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --cream:       #F5F0EB;
+    --cream-dark:  #EDE6DC;
+    --navy:        #1B2A4A;
+    --navy-light:  #2C3F6A;
+    --gold:        #C9A96E;
+    --gold-light:  #E8D5B0;
+    --stone:       #8A8278;
+    --ink:         #3D3530;
+    --white:       #FDFAF7;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background-color: var(--cream);
+    color: var(--ink);
+    font-size: 16px;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── HEADER ── */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--cream);
+    border-bottom: 1px solid var(--gold-light);
+    padding: 1.1rem 2.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.35rem;
+    font-weight: 400;
+    color: var(--navy);
+    text-decoration: none;
+    letter-spacing: -0.01em;
+  }
+
+  .logo span {
+    color: var(--gold);
+  }
+
+  nav a {
+    font-size: 0.85rem;
+    font-weight: 400;
+    color: var(--stone);
+    text-decoration: none;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+
+  nav a:hover { color: var(--navy); }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 92vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 6rem 2.5rem 5rem;
+    max-width: 860px;
+    margin: 0 auto;
+  }
+
+  .eyebrow {
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 2rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .eyebrow::before {
+    content: '';
+    display: inline-block;
+    width: 32px;
+    height: 1px;
+    background: var(--gold);
+  }
+
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.6rem, 5.5vw, 4.2rem);
+    font-weight: 400;
+    line-height: 1.15;
+    color: var(--navy);
+    letter-spacing: -0.02em;
+    margin-bottom: 2rem;
+  }
+
+  .hero h1 em {
+    font-style: italic;
+    color: var(--gold);
+  }
+
+  .hero-body {
+    font-size: 1.1rem;
+    font-weight: 300;
+    color: var(--stone);
+    max-width: 560px;
+    line-height: 1.85;
+    margin-bottom: 3rem;
+  }
+
+  .hero-body p + p { margin-top: 1rem; }
+
+  .btn-primary {
+    display: inline-block;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--white);
+    background: var(--navy);
+    text-decoration: none;
+    padding: 1rem 2.2rem;
+    border: 1px solid var(--navy);
+    transition: background 0.25s, color 0.25s, border-color 0.25s;
+  }
+
+  .btn-primary:hover {
+    background: transparent;
+    color: var(--navy);
+  }
+
+  /* ── DIVIDER ── */
+  .divider {
+    width: 100%;
+    height: 1px;
+    background: var(--gold-light);
+    margin: 0;
+  }
+
+  /* ── WHAT WE PUBLISH ── */
+  .what-section {
+    padding: 6rem 2.5rem;
+    max-width: 1000px;
+    margin: 0 auto;
+  }
+
+  .section-label {
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 1.5rem;
+  }
+
+  .what-section h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.8rem, 3.5vw, 2.6rem);
+    font-weight: 400;
+    color: var(--navy);
+    line-height: 1.25;
+    margin-bottom: 3.5rem;
+    max-width: 600px;
+  }
+
+  .categories-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+    background: var(--gold-light);
+    border: 1px solid var(--gold-light);
+  }
+
+  .category-card {
+    background: var(--cream);
+    padding: 2.5rem 2rem;
+  }
+
+  .category-number {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.5rem;
+    font-weight: 400;
+    color: var(--gold-light);
+    line-height: 1;
+    margin-bottom: 1.25rem;
+  }
+
+  .category-card h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.15rem;
+    font-weight: 500;
+    color: var(--navy);
+    margin-bottom: 0.75rem;
+    line-height: 1.3;
+  }
+
+  .category-card p {
+    font-size: 0.9rem;
+    font-weight: 300;
+    color: var(--stone);
+    line-height: 1.8;
+  }
+
+  .exclusion-line {
+    margin-top: 2.5rem;
+    padding: 1.25rem 1.5rem;
+    border-left: 3px solid var(--gold);
+    background: var(--cream-dark);
+    font-size: 0.88rem;
+    font-weight: 300;
+    color: var(--stone);
+    font-style: italic;
+  }
+
+  /* ── EDITOR SECTION ── */
+  .editor-section {
+    background: var(--navy);
+    padding: 5rem 2.5rem;
+  }
+
+  .editor-inner {
+    max-width: 860px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    align-items: center;
+  }
+
+  .editor-section .section-label {
+    color: var(--gold);
+    margin-bottom: 1.25rem;
+  }
+
+  .editor-section h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.6rem, 3vw, 2.2rem);
+    font-weight: 400;
+    color: var(--white);
+    line-height: 1.25;
+    margin-bottom: 0.5rem;
+  }
+
+  .editor-meta {
+    font-size: 0.82rem;
+    font-weight: 300;
+    color: var(--gold);
+    letter-spacing: 0.05em;
+    margin-bottom: 1.75rem;
+  }
+
+  .editor-section p {
+    font-size: 1rem;
+    font-weight: 300;
+    color: rgba(253,250,247,0.72);
+    line-height: 1.85;
+    margin-bottom: 1rem;
+  }
+
+  .editor-section p:last-of-type { margin-bottom: 2rem; }
+
+  .btn-ghost {
+    display: inline-block;
+    font-size: 0.82rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--gold);
+    text-decoration: none;
+    border-bottom: 1px solid var(--gold);
+    padding-bottom: 2px;
+    transition: opacity 0.2s;
+  }
+
+  .btn-ghost:hover { opacity: 0.7; }
+
+  .editor-credentials {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(201,169,110,0.25);
+    padding: 2rem;
+  }
+
+  .credential-item {
+    display: flex;
+    flex-direction: column;
+    padding: 1rem 0;
+    border-bottom: 1px solid rgba(201,169,110,0.15);
+  }
+
+  .credential-item:first-child { padding-top: 0; }
+  .credential-item:last-child { border-bottom: none; padding-bottom: 0; }
+
+  .credential-org {
+    font-size: 0.92rem;
+    font-weight: 500;
+    color: var(--white);
+  }
+
+  .credential-role {
+    font-size: 0.8rem;
+    font-weight: 300;
+    color: rgba(253,250,247,0.5);
+  }
+
+  /* ── SUBMIT SECTION ── */
+  .submit-section {
+    padding: 6rem 2.5rem;
+    max-width: 860px;
+    margin: 0 auto;
+  }
+
+  .submit-section .section-label { margin-bottom: 1.5rem; }
+
+  .submit-section h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.8rem, 3.5vw, 2.8rem);
+    font-weight: 400;
+    color: var(--navy);
+    line-height: 1.2;
+    margin-bottom: 1rem;
+  }
+
+  .submit-section h2 em {
+    font-style: italic;
+    color: var(--gold);
+  }
+
+  .submit-intro {
+    font-size: 1rem;
+    font-weight: 300;
+    color: var(--stone);
+    max-width: 520px;
+    line-height: 1.85;
+    margin-bottom: 3rem;
+  }
+
+  .what-to-write {
+    margin-bottom: 2.5rem;
+  }
+
+  .what-to-write p {
+    font-size: 0.82rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--stone);
+    margin-bottom: 1rem;
+  }
+
+  .what-to-write ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  .what-to-write li {
+    font-size: 0.95rem;
+    font-weight: 300;
+    color: var(--ink);
+    padding-left: 1.5rem;
+    position: relative;
+  }
+
+  .what-to-write li::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+    color: var(--gold);
+    font-size: 0.9rem;
+  }
+
+  /* ── FORM ── */
+  .submit-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+  }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+  }
+
+  .form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .form-field label {
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--navy);
+  }
+
+  .form-field input,
+  .form-field textarea {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 300;
+    color: var(--ink);
+    background: var(--white);
+    border: 1px solid var(--gold-light);
+    padding: 0.85rem 1rem;
+    outline: none;
+    transition: border-color 0.2s;
+    resize: vertical;
+    width: 100%;
+  }
+
+  .form-field input::placeholder,
+  .form-field textarea::placeholder {
+    color: var(--stone);
+    opacity: 0.6;
+    font-weight: 300;
+    font-style: italic;
+  }
+
+  .form-field input:focus,
+  .form-field textarea:focus {
+    border-color: var(--gold);
+  }
+
+  .form-field textarea { min-height: 220px; line-height: 1.7; }
+
+  .form-field .helper {
+    font-size: 0.78rem;
+    font-weight: 300;
+    color: var(--stone);
+    font-style: italic;
+  }
+
+  .form-checkbox {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    font-size: 0.88rem;
+    font-weight: 300;
+    color: var(--stone);
+  }
+
+  .form-checkbox input[type="checkbox"] {
+    margin-top: 3px;
+    accent-color: var(--navy);
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+  }
+
+  .btn-submit {
+    display: inline-block;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--white);
+    background: var(--navy);
+    border: 1px solid var(--navy);
+    padding: 1rem 2.5rem;
+    cursor: pointer;
+    transition: background 0.25s, color 0.25s;
+    align-self: flex-start;
+  }
+
+  .btn-submit:hover {
+    background: transparent;
+    color: var(--navy);
+  }
+
+  .or-divider {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    color: var(--stone);
+    font-size: 0.8rem;
+    font-weight: 300;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin: 1.5rem 0;
+  }
+
+  .or-divider::before,
+  .or-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--gold-light);
+  }
+
+  .email-alt {
+    font-size: 0.9rem;
+    font-weight: 300;
+    color: var(--stone);
+    line-height: 1.7;
+  }
+
+  .email-alt a {
+    color: var(--navy);
+    font-weight: 500;
+    text-decoration: none;
+    border-bottom: 1px solid var(--gold);
+  }
+
+  .email-alt a:hover { color: var(--gold); }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--cream-dark);
+    border-top: 1px solid var(--gold-light);
+    padding: 3rem 2.5rem 2rem;
+  }
+
+  .footer-inner {
+    max-width: 1000px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+  }
+
+  .footer-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 2rem;
+  }
+
+  .footer-brand .logo { font-size: 1.15rem; }
+
+  .footer-tagline {
+    font-size: 0.85rem;
+    font-weight: 300;
+    color: var(--stone);
+    margin-top: 0.5rem;
+    font-style: italic;
+  }
+
+  .footer-links {
+    display: flex;
+    gap: 2rem;
+    align-items: center;
+  }
+
+  .footer-links a {
+    font-size: 0.82rem;
+    font-weight: 400;
+    color: var(--stone);
+    text-decoration: none;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+
+  .footer-links a:hover { color: var(--navy); }
+
+  .footer-bottom {
+    border-top: 1px solid var(--gold-light);
+    padding-top: 1.5rem;
+    font-size: 0.78rem;
+    font-weight: 300;
+    color: var(--stone);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .hero .eyebrow  { animation: fadeUp 0.6s ease both; }
+  .hero h1        { animation: fadeUp 0.6s ease 0.1s both; }
+  .hero-body      { animation: fadeUp 0.6s ease 0.2s both; }
+  .hero .btn-primary { animation: fadeUp 0.6s ease 0.3s both; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 768px) {
+    header { padding: 1rem 1.5rem; }
+    .hero { padding: 4rem 1.5rem 3.5rem; min-height: auto; }
+    .what-section, .submit-section { padding: 4rem 1.5rem; }
+    .categories-grid { grid-template-columns: 1fr; }
+    .editor-inner { grid-template-columns: 1fr; gap: 2.5rem; }
+    .editor-section { padding: 4rem 1.5rem; }
+    .form-row { grid-template-columns: 1fr; }
+    .footer-top { flex-direction: column; }
+    .footer-links { flex-wrap: wrap; gap: 1rem; }
+    .footer-bottom { flex-direction: column; gap: 0.5rem; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <a href="/" class="logo">love<span>.</span>hpc<span>.</span>now</a>
+  <nav>
+    <a href="https://hpc.now" target="_blank">hpc.now ↗</a>
+  </nav>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <p class="eyebrow">A community publication · hpc.now</p>
+  <h1>HPC is more than<br>infrastructure.<br><em>This is where<br>practitioners say so.</em></h1>
+  <div class="hero-body">
+    <p>The people who run HPC clusters see something most engineers never see.</p>
+    <p>What the work actually feels like. What it makes possible. Why this field — of all fields — is worth caring about.</p>
+    <p>This is a home for those stories.</p>
+  </div>
+  <a href="#submit" class="btn-primary">Write for love.hpc.now</a>
+</section>
+
+<div class="divider"></div>
+
+<!-- WHAT WE PUBLISH -->
+<section class="what-section">
+  <p class="section-label">What we publish</p>
+  <h2>Practitioner insights.<br>Human stories. Honest writing.</h2>
+
+  <div class="categories-grid">
+    <div class="category-card">
+      <div class="category-number">01</div>
+      <h3>Practitioner Insights</h3>
+      <p>How HPC actually works — explained honestly, from people who operate it every day. The things only someone inside the field would know.</p>
+    </div>
+    <div class="category-card">
+      <div class="category-number">02</div>
+      <h3>Human Stories</h3>
+      <p>What the work means. What it makes possible. Why you stayed in this field when you could have gone somewhere easier.</p>
+    </div>
+    <div class="category-card">
+      <div class="category-number">03</div>
+      <h3>HPC in the World</h3>
+      <p>Moments where the cluster changed the outcome. Drug discoveries. Climate models. Genomes sequenced. Galaxies mapped.</p>
+    </div>
+  </div>
+
+  <div class="exclusion-line">
+    No vendor pitches. No product reviews. No content that couldn't have come from someone who has actually run a cluster.
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- FROM THE EDITOR -->
+<section class="editor-section">
+  <div class="editor-inner">
+    <div>
+      <p class="section-label">From the Editor</p>
+      <h2>Rajesh Kumar</h2>
+      <p class="editor-meta">HPC Architect · 16+ years · Bengaluru</p>
+      <p>I built love.hpc.now because the people who run these clusters rarely get to say what it actually means to do this work.</p>
+      <p>This is that space. Written by practitioners. For practitioners. And for anyone who wants to understand what this field is really about.</p>
+      <a href="https://hpc.now" target="_blank" class="btn-ghost">Visit hpc.now →</a>
+    </div>
+    <div class="editor-credentials">
+      <div class="credential-item">
+        <span class="credential-org">IISc — SERC, Bengaluru</span>
+        <span class="credential-role">HPC Systems Engineer · First trainer role</span>
+      </div>
+      <div class="credential-item">
+        <span class="credential-org">C-DAC, Pune</span>
+        <span class="credential-role">HPC Operations Manager · National-scale trainer</span>
+      </div>
+      <div class="credential-item">
+        <span class="credential-org">GE India Industrial</span>
+        <span class="credential-role">Senior HPC Operations Leader · Team coach</span>
+      </div>
+      <div class="credential-item">
+        <span class="credential-org">Boeing India</span>
+        <span class="credential-role">Lead Enterprise Architect · HPC-AI Evangelist</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- SUBMIT -->
+<section class="submit-section" id="submit">
+  <p class="section-label">Share yours</p>
+  <h2>Your cluster<br>has a story.<br><em>We'd like to publish it.</em></h2>
+  <p class="submit-intro">Write how you speak. 500 to 1500 words. We'll work with you on editing if needed. Rajesh reads every submission personally.</p>
+
+  <div class="what-to-write">
+    <p>What to write about</p>
+    <ul>
+      <li>Something only someone inside HPC would know</li>
+      <li>A moment where the work felt consequential</li>
+      <li>An honest reflection on this field — past, present, or future</li>
+    </ul>
+  </div>
+
+  <form class="submit-form" onsubmit="handleSubmit(event)">
+    <div class="form-row">
+      <div class="form-field">
+        <label for="name">Your name</label>
+        <input type="text" id="name" name="name" placeholder="As it should appear in your byline" required>
+      </div>
+      <div class="form-field">
+        <label for="role">Your role</label>
+        <input type="text" id="role" name="role" placeholder="e.g. HPC Engineer · Amgen India">
+      </div>
+    </div>
+
+    <div class="form-field">
+      <label for="linkedin">Your LinkedIn profile URL</label>
+      <input type="url" id="linkedin" name="linkedin" placeholder="linkedin.com/in/yourprofile">
+      <span class="helper">We link to your profile in your published byline.</span>
+    </div>
+
+    <div class="form-field">
+      <label for="piece">Your piece or pitch</label>
+      <textarea id="piece" name="piece" placeholder="Write your piece here — or just tell us what you want to write about. We'll take it from there." required></textarea>
+      <span class="helper">500 to 1500 words for a full piece. A paragraph is fine for a pitch.</span>
+    </div>
+
+    <div class="form-checkbox">
+      <input type="checkbox" id="permission" name="permission" required>
+      <label for="permission">I give love.hpc.now permission to publish this piece with my name and byline.</label>
+    </div>
+
+    <button type="submit" class="btn-submit">Send to Rajesh →</button>
+  </form>
+
+  <div class="or-divider">or</div>
+
+  <p class="email-alt">
+    Prefer email? Write directly to <a href="mailto:love@hpc.now">love@hpc.now</a><br>
+    Rajesh reads every submission personally. You'll hear back within 5 working days.
+  </p>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a href="/" class="logo">love<span>.</span>hpc<span>.</span>now</a>
+        <p class="footer-tagline">Practitioner insights. Human stories.<br>Written by people who love this field.</p>
+      </div>
+      <div class="footer-links">
+        <a href="https://hpc.now" target="_blank">hpc.now</a>
+        <a href="https://master.hpc.now" target="_blank">The Course</a>
+        <a href="mailto:love@hpc.now">love@hpc.now</a>
+        <a href="mailto:rajesh@hpc.now">rajesh@hpc.now</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>love.hpc.now · A publication by hpc.now · Rajesh Kumar</span>
+      <span>Built with GitHub Pages</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+function handleSubmit(e) {
+  e.preventDefault();
+  const btn = e.target.querySelector('.btn-submit');
+  const name = document.getElementById('name').value;
+  btn.textContent = 'Sent. Rajesh will be in touch.';
+  btn.style.background = '#1B2A4A';
+  btn.style.color = '#C9A96E';
+  btn.disabled = true;
+  setTimeout(() => {
+    const subject = encodeURIComponent('Submission for love.hpc.now — ' + name);
+    const piece = encodeURIComponent(document.getElementById('piece').value);
+    const role = encodeURIComponent(document.getElementById('role').value);
+    const linkedin = encodeURIComponent(document.getElementById('linkedin').value);
+    const body = encodeURIComponent(
+      'Name: ' + name + '\nRole: ' + document.getElementById('role').value +
+      '\nLinkedIn: ' + document.getElementById('linkedin').value +
+      '\n\n' + document.getElementById('piece').value
+    );
+    window.location.href = 'mailto:love@hpc.now?subject=' + subject + '&body=' + body;
+  }, 800);
+}
+</script>
+
+</body>
+</html>
